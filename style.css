@@ -48,6 +48,7 @@ button, input { font: inherit; color: inherit; }
 h1 { font-size: 23px; font-weight: 600; letter-spacing: -.012em; line-height: 1.15; margin-bottom: clamp(14px, 2.7vh, 26px); }
 form { display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 26px); }
 fieldset { border: 0; padding: 0; min-width: 0; }
+form > [hidden] { display: none; }
 legend, .legend, h2 { display: flex; width: 100%; padding: 0; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; margin-bottom: 9px; }
 legend output { font-weight: 400; color: var(--soft); }
 .squares { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -127,4 +128,6 @@ dt { color: var(--soft); } dd { text-align: right; }
   .g-metal, .g-light { grid-column: auto; } .chips span { font-size: 13.5px; gap: 6px; }
   .stage { aspect-ratio: 3 / 2; }
 }
+/* in a close-up one or two controls are left: give each the full width */
+@media (max-width: 820px), (max-aspect-ratio: 1/1) { form.near > * { grid-column: 1 / -1; } form.near .squares img { aspect-ratio: 1.7; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }

@@ -12,12 +12,13 @@ const OPT = {
 };
 const FIRST = { fab: "velvet", wall: "plaster", metal: "brass" };           // what the room picture itself shows
 const BOX = { fab: [30, 462, 1314, 692], wall: [300, 114, 1048, 494], metal: [486, 20, 858, 606] };
+/* needs = the controls that change something in that close-up; the others leave the panel while it is open */
 const DETAILS = {
-  cushion: { name: "Cushion stitching", at: [905, 560], file: s => `cushion-${s.fab}`,
+  cushion: { name: "Cushion stitching", at: [905, 560], needs: ["fab", "light"], file: s => `cushion-${s.fab}`,
     spec: s => [["Cloth", OPT.fab[s.fab]], ["Piping", "6 mm, same cloth"], ["Top stitch", "4 mm, by hand"]] },
-  screen: { name: "Screen joint", at: [190, 292], file: () => "screen",
+  screen: { name: "Screen joint", at: [190, 292], needs: ["light"], file: () => "screen",
     spec: () => [["Timber", "Teak, oiled"], ["Pattern", "Eight-point star"], ["Joints", "Pegged, no nails"]] },
-  coffee: { name: "Coffee set", at: [562, 569], file: s => `coffee-${s.metal}`,
+  coffee: { name: "Coffee set", at: [562, 569], needs: ["metal", "light"], file: s => `coffee-${s.metal}`,
     spec: s => [["Dallah and tray", { brass: "Brushed brass", bronze: "Aged bronze", black: "Black steel" }[s.metal]], ["Cups", "Four finjan, no handle"], ["With", "Dates"]] },
 };
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -222,7 +223,7 @@ async function open(id) {
   if (view === id) return; const from = view; view = id; row(id, true);
   const dot = $(`[data-dot="${id}"]`), slow = setTimeout(() => dot?.classList.add("busy"), 160);
   try { const f = gl ? await composeClose(id, state, anim.light.v) : []; if (view !== id) return; if (from !== "room") { closeup.hold(); anim.wipe2.v = 0; run("wipe2", 1, 420, x => x); } f.forEach(x => x()); }
-  catch (e) { view = from; return console.warn(e.message); } finally { clearTimeout(slow); dot?.classList.remove("busy"); }
+  catch (e) { view = from; words(); return console.warn(e.message); } finally { clearTimeout(slow); dot?.classList.remove("busy"); }
   if (from === "room") zoomAt = id;
   $("#dots").classList.add("off"); $("#back").hidden = false; words(); $("#back").focus({ preventScroll: true, focusVisible: keys });
   if (!gl) return flat(); dirty = true; run("zoom", 1, 1150, x => x);
@@ -235,7 +236,16 @@ let keys = false; addEventListener("keydown", e => { keys = true; if (e.key === 
 
 /* ---------- words, address and panel */
 const body = document.body;
+/* the panel offers only what can be seen changing */
+let shown = "room";
+function controls() {
+  if (shown === view) return; shown = view;
+  for (const g of ["fab", "wall", "metal", "light"]) $(".g-" + g).hidden = view !== "room" && !DETAILS[view].needs.includes(g);
+  const form = $("#form"); form.classList.toggle("near", view !== "room"); $(".panel").scrollTop = 0;
+  if (!still.matches) for (const e of [form, $(".g-details")]) e.animate?.([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.16, 1, .3, 1)" });
+}
 function words() {
+  controls();
   body.dataset.metal = state.metal; body.dataset.hour = HOURS[state.light];
   $('meta[name="theme-color"]').content = state.light === 2 ? "#171a1b" : "#f8f8f6";
   for (const g of ["fab", "wall"]) $(`[data-out="${g}"]`).textContent = OPT[g][state[g]];
